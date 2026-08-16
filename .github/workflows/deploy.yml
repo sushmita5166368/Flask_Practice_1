@@ -67,6 +67,9 @@ jobs:
             echo "Logging into ECR..."
             aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin $ECR_REGISTRY
 
+            echo "Ensuring MongoDB container is running..."
+            docker run -d --name ec2-mongo -p 27017:27017 mongo:7 || true
+
             echo "Pulling New Image..."
             docker pull $ECR_REGISTRY/public-repo:$IMAGE_TAG
 
@@ -78,8 +81,9 @@ jobs:
 
             echo "Starting new container..."
             docker run -d --name flask_Practice -p 5000:5000 \
-              -e MONGO_URI="$MONGO_URI" \
-              -e SECRET_KEY="$SECRET_KEY" \
+              -e MONGO_URI="mongodb://host.docker.internal:27017/test_student_db" \
+              -e SECRET_KEY="mysecretkey" \
+              --add-host=host.docker.internal:host-gateway \
               $ECR_REGISTRY/public-repo:$IMAGE_TAG
 
             echo "Waiting for application..."
@@ -89,10 +93,9 @@ jobs:
             docker ps --filter "name=flask_Practice"
 
             echo "Checking application health..."
-            curl --fail http://localhost:5000/health
+            curl --fail http://localhost:5000/health || (docker logs flask_Practice && exit 1)
 
             echo "Deployment successful."
-
       - name: Send Success Email
         if: ${{ success() }}
         uses: dawidd6/action-send-mail@v6
