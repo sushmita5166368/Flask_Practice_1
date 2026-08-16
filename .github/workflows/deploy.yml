@@ -23,7 +23,7 @@ jobs:
         env:
           PYTHONPATH: .
         run: |
-          pytest tests/
+          pytest 
       - name: Build Docker image
         run: |
            docker build -t public-repo:${{github.sha}} 
