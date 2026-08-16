@@ -19,14 +19,14 @@ jobs:
             pip install -r flask-app/requirements.txt
 
       - name: Test
-        working-directory: flask-app
+        
         env:
           PYTHONPATH: .
         run: |
           pytest tests/
       - name: Build Docker image
         run: |
-           docker build -t public-repo:${{github.sha}} ./flask-app
+           docker build -t public-repo:${{github.sha}} 
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
