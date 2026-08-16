@@ -77,7 +77,10 @@ jobs:
             docker rm flask_Practice || true
 
             echo "Starting new container..."
-            docker run -d --name flask_Practice -p 5000:5000 $ECR_REGISTRY/public-repo:$IMAGE_TAG
+            docker run -d --name flask_Practice -p 5000:5000 \
+              -e MONGO_URI="$MONGO_URI" \
+              -e SECRET_KEY="$SECRET_KEY" \
+              $ECR_REGISTRY/public-repo:$IMAGE_TAG
 
             echo "Waiting for application..."
             sleep 10
