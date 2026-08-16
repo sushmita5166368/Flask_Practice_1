@@ -5,7 +5,7 @@ from bson.objectid import ObjectId
 @pytest.fixture
 def client():
     app.config["TESTING"] = True
-    app.config["MONGO_URI"] = "cluster0.eiyjftc.mongodb.net/studentdb"  # test DB
+    app.config["MONGO_URI"] = "cluster0.eiyjftc.mongodb.net/test_student_db"  # test DB
     client = app.test_client()
 
     # Setup: clear and create test data
