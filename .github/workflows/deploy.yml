@@ -26,7 +26,7 @@ jobs:
 
       - name: Test
         env:
-          MONGO_URI: mongodb://localhost:27017/test_student_db
+          MONGO_URI: mongodb://localhost:27017/test_student_db?tls=false
           PYTHONPATH: .
         run: |
           pytest 
