@@ -16,7 +16,7 @@ jobs:
       - name: Install Dependencies
         run: |
             python -m pip install --upgrade pip
-            pip install -r flask-app/requirements.txt
+            pip install -r requirements.txt
 
       - name: Test
         
@@ -65,19 +65,19 @@ jobs:
            docker pull $ECR_REGISTRY/public-repo:$IMAGE_TAG
 
            echo "Stopping old container.."
-           docker stop flask-app || true
+           docker stop flask_Practice || true
 
            echo "removing old container "
-           docker rm flask-app || true
+           docker rm flask_Practice || true
 
            echo "Starting new Container  .."
-           docker run -d --name flask-app -p 5000:5000 $ECR_REGISTRY/public-repo:$IMAGE_TAG
+           docker run -d --name flask_Practice -p 5000:5000 $ECR_REGISTRY/public-repo:$IMAGE_TAG
 
            echo "Waiting for application.."
            sleep 10
 
            echo "checking container.."
-           docker ps --filter "name=flask-app"
+           docker ps --filter "name=flask_Practice"
 
            echo "Checking application health .."
            curl --fail http:/localhost:5000/health
