@@ -61,3 +61,26 @@ def test_delete_student(client):
     response = client.get(f'/delete/{student_id}', follow_redirects=True)
     assert response.status_code == 200
     assert b"Temp User" not in response.data
+
+# Test Case 1: Database Connected (Healthy Case)
+@patch('app.client') # app.py me 'client' ko mock kar rahe hain
+def test_health_check_success(mock_mongo_client, client):
+    # Mock ping command returning success (empty dict or None)
+    mock_mongo_client.admin.command.return_value = {"ok": 1.0}
+
+    response = client.get('/health')
+    
+    assert response.status_code == 200
+    assert response.json == {"status": "healthy", "database": "connected"}
+
+# Test Case 2: Database Disconnected (Unhealthy Case)
+@patch('app.client')
+def test_health_check_failure(mock_mongo_client, client):
+    # Mock ping raising an Exception
+    mock_mongo_client.admin.command.side_effect = Exception("Connection Timeout")
+
+    response = client.get('/health')
+
+    assert response.status_code == 500
+    assert response.json['status'] == "unhealthy"
+    
