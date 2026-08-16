@@ -1,4 +1,5 @@
 import pytest
+from unittest.mock import patch
 from app import app, mongo
 from bson.objectid import ObjectId
 
@@ -63,7 +64,7 @@ def test_delete_student(client):
     assert b"Temp User" not in response.data
 
 # Test Case 1: Database Connected (Healthy Case)
-@patch('app.client') # app.py me 'client' ko mock kar rahe hain
+@patch('app.client') 
 def test_health_check_success(mock_mongo_client, client):
     # Mock ping command returning success (empty dict or None)
     mock_mongo_client.admin.command.return_value = {"ok": 1.0}
