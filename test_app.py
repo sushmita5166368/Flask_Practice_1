@@ -6,7 +6,8 @@ from bson.objectid import ObjectId
 @pytest.fixture
 def client():
     app.config["TESTING"] = True
-    app.config["MONGO_URI"] = "cluster0.eiyjftc.mongodb.net/test_student_db"  # test DB
+    # Use local MongoDB service URL running in GitHub Actions/Docker
+    app.config["MONGO_URI"] = "mongodb://localhost:27017/test_student_db"
     client = app.test_client()
 
     # Setup: clear and create test data
@@ -63,10 +64,11 @@ def test_delete_student(client):
     assert response.status_code == 200
     assert b"Temp User" not in response.data
 
+
 # Test Case 1: Database Connected (Healthy Case)
-@patch('app.client') 
+@patch('app.mongo.cx') 
 def test_health_check_success(mock_mongo_client, client):
-    # Mock ping command returning success (empty dict or None)
+    # Mock ping command returning success
     mock_mongo_client.admin.command.return_value = {"ok": 1.0}
 
     response = client.get('/health')
@@ -74,8 +76,9 @@ def test_health_check_success(mock_mongo_client, client):
     assert response.status_code == 200
     assert response.json == {"status": "healthy", "database": "connected"}
 
+
 # Test Case 2: Database Disconnected (Unhealthy Case)
-@patch('app.client')
+@patch('app.mongo.cx')
 def test_health_check_failure(mock_mongo_client, client):
     # Mock ping raising an Exception
     mock_mongo_client.admin.command.side_effect = Exception("Connection Timeout")
@@ -84,4 +87,3 @@ def test_health_check_failure(mock_mongo_client, client):
 
     assert response.status_code == 500
     assert response.json['status'] == "unhealthy"
-    
